@@ -37,18 +37,18 @@ Give the most important mechanism a dedicated, uninterrupted interval. For rolle
 
 For multiple recipes, describe a same-product continuity plan. Explain which elements persist across cuts and which food batch changes. Food may appear through a match cut or a time-compression transition, but do not imply that ingredients freeze instantly in real time.
 
-## FlowNode Single-Request Generation
+## Single-Request Video Generation
 
-Use the configured local FlowNode API directly when it is available. Do not rely on browser automation for prompt submission or local image upload.
+Prefer the configured video-generation API when available. Read the selected service's documentation at runtime for the request fields, authentication method, reference formats, and task endpoints.
 
 ### Preflight
 
-1. Read the existing FlowNode API profile locally. Never print or save secret values in prompts, console output, generated files, or run records.
-2. Confirm the profile's configured host matches the intended FlowNode API host. Do not redirect the profile or use it for unrelated services.
-3. Read the current `GET /api/v1/catalog` response and the authenticated `GET /v1/models` response when useful. Confirm the requested model exists, is available, supports the duration, ratio, resolution, and reference count, and note the current price.
+1. Resolve the service and model from the user's request or runtime configuration. Load credentials from the configured source and keep their values out of prompts, console output, and artifacts.
+2. Confirm the destination matches the configured service before sending credentials or project assets.
+3. Check the selected service's current model catalog and documentation. Confirm availability and support for the requested duration, ratio, resolution, and reference count. Check pricing and whether the service charges per request, second, or another unit.
 4. If the user explicitly selects a model, use that model when compatible. If it cannot satisfy the duration or image-reference requirements, explain the limit and choose a compatible route only when the user authorizes it.
 5. Calculate the total cost before starting. If the current run exceeds the user's approved amount, stop before submission and request approval.
-6. Check recent `/v1/videos` tasks and the run directory for an existing task for the same version. Resume or poll an existing task instead of submitting duplicates.
+6. Check the run record for an existing task for the same version. If submission previously had an uncertain outcome, look up recent jobs using the service's supported method before creating a task. Resume or poll the existing task when found.
 
 ### Prepare References
 
@@ -56,26 +56,14 @@ For each local reference image:
 
 - Apply EXIF orientation, convert to JPEG when the provider needs a supported raster format, and resize only a copy.
 - Keep enough resolution for geometry and printed details. A longest edge around 1,440 px and JPEG quality around 88 is a practical starting point for product references.
-- Encode the copy as `data:image/jpeg;base64,...` in the ordered `images` array if the API supports inline data URLs.
-- Keep the serialized JSON body under the API's current documented request-size limit. If it exceeds the limit, recompress or reduce the number of references while preserving the product-truth image.
+- Encode the copy as `data:image/jpeg;base64,...` in the ordered reference field if the API supports inline data URLs. Use the service's supported upload method when inline data is unavailable.
+- Keep the serialized request within the service's documented size limit. If it exceeds the limit, recompress or reduce the number of references while preserving the product-truth image.
 - Never put a user's local path into a prompt as though the remote model could open it.
 - Prefer inline data URLs over public image hosting when the API accepts them.
 
 ### Submit Once
 
-For one complete, single-model video, submit one request with the full timed prompt and all reference images:
-
-```python
-payload = {
-    "model": selected_model,
-    "prompt": complete_timed_prompt,
-    "duration": requested_duration_seconds,
-    "ratio": requested_ratio,
-    "images": ordered_reference_data_urls,
-}
-```
-
-Send this payload to `POST /v1/videos` as JSON with the configured bearer credential and a unique `Idempotency-Key`. Use a key derived from the product, version, and single logical run, not from a secret.
+Submit one generation request through the selected service. Map the complete timed prompt, ordered references, model, duration, aspect ratio, and resolution to its documented fields and settings. If the service supports idempotency, assign and save one key per logical run before submitting.
 
 When the selected model supports the entire requested timeline, one request avoids multiplying per-video charges across separately generated shots. Split generation into multiple paid calls only when the user requests separate clips or a provider limit makes one request impossible.
 
@@ -83,11 +71,10 @@ Persist a minimal run record next to the output. Record model, prompt-file path,
 
 ### Retry And Track
 
-- If the POST response returns a task ID, persist it immediately before further work.
-- If the POST connection times out, search recent tasks or retry the identical request with the identical idempotency key. Do not issue a new key until the provider confirms that no task was created.
-- Poll `GET /v1/videos/{id}` at a reasonable interval. Respect retry-after information and transient connection errors.
-- Treat statuses such as `queued` and `in_progress`, including progress values near 99, as incomplete.
-- When the task completes, download `GET /v1/videos/{id}/content` and write to a temporary file. Verify a nonzero file and a valid media container before renaming it to the final output name.
+- If submission returns a task ID, persist it immediately before further work.
+- If submission times out, reconcile the existing task through the service's job list or status lookup. Retry the identical request with the same idempotency key only when the service documents that behavior. Otherwise, confirm that the first request did not create a task before resubmitting.
+- For asynchronous jobs, poll the documented status endpoint at the service's recommended interval. Respect retry-after information and transient connection errors. Wait for an explicit success status before downloading.
+- Save the completed video from the service's response, download endpoint, or returned media URL to a temporary file. Verify a nonzero file and a valid media container before renaming it to the final output name.
 - If generation fails, record the provider error and actual charge. Do not silently change providers or generate a replacement paid task without the user's approval.
 
 ## Editing And Delivery

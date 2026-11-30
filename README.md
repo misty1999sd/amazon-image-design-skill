@@ -14,7 +14,7 @@ It is designed for Amazon operators, designers, and sellers who need marketplace
 - Prioritizes scene-based, immersive ecommerce design where appropriate.
 - Applies Amazon image compliance baselines for main images and secondary listing images.
 - Enforces strict product fidelity: product shape, color, labels, text, proportions, materials, and functional details must match the user's source image.
-- Plans and produces short Amazon product videos from a detailed timed prompt, using ordered product references and one FlowNode video request when the model supports the complete duration.
+- Plans and produces short Amazon product videos from a detailed timed prompt, using ordered product references and one generation request when the selected service supports the complete duration.
 
 ## Default Output Standards
 
@@ -43,7 +43,7 @@ If a generated or edited image changes the product's actual appearance, the resu
 
 ## Amazon Product Videos
 
-For short listing videos, the skill maps real product references, locks the product's appearance and included parts, writes a complete timestamped prompt, and submits the full timeline as one FlowNode API request when supported. It tracks the asynchronous task, downloads the result, and checks delivery metadata. See [`references/product-video-workflow.md`](references/product-video-workflow.md) for the request schema, prompt structure, retry rules, and delivery procedure.
+For short listing videos, the skill maps real product references, locks the product's appearance and included parts, writes a complete timestamped prompt, and submits the full timeline as one request when supported. It tracks the asynchronous task, downloads the result, and checks delivery metadata. See [`references/product-video-workflow.md`](references/product-video-workflow.md) for prompt structure, submission, retries, and delivery.
 
 ## Provider Routing And Reference-Locked Rebuild
 
