@@ -1,8 +1,8 @@
-# Amazon Image Design Skill
+# Amazon Image & Product Video Design Skill
 
 English | [日本語](README.ja.md)
 
-Amazon Image Design Skill is a Codex skill for planning, analyzing, generating, revising, and reviewing Amazon listing images and ecommerce product visuals.
+Amazon Image & Product Video Design Skill is a Codex skill for planning, analyzing, generating, revising, and reviewing Amazon listing images, short product videos, and ecommerce visuals.
 
 It is designed for Amazon operators, designers, and sellers who need marketplace-aware image plans, competitor-informed creative direction, and strict product fidelity when turning product materials into listing images.
 
@@ -14,6 +14,7 @@ It is designed for Amazon operators, designers, and sellers who need marketplace
 - Prioritizes scene-based, immersive ecommerce design where appropriate.
 - Applies Amazon image compliance baselines for main images and secondary listing images.
 - Enforces strict product fidelity: product shape, color, labels, text, proportions, materials, and functional details must match the user's source image.
+- Plans and produces short Amazon product videos from a detailed timed prompt, using ordered product references and one FlowNode video request when the model supports the complete duration.
 
 ## Default Output Standards
 
@@ -40,6 +41,10 @@ When a user provides a product image, the product is treated as the locked sourc
 
 If a generated or edited image changes the product's actual appearance, the result is considered unusable and must be revised.
 
+## Amazon Product Videos
+
+For short listing videos, the skill maps real product references, locks the product's appearance and included parts, writes a complete timestamped prompt, and submits the full timeline as one FlowNode API request when supported. It tracks the asynchronous task, downloads the result, and checks delivery metadata. See [`references/product-video-workflow.md`](references/product-video-workflow.md) for the request schema, prompt structure, retry rules, and delivery procedure.
+
 ## Provider Routing And Reference-Locked Rebuild
 
 - If the final image contains visible text, typography, labels or packaging copy, use `gpt-image-2`; text accuracy outranks reference fidelity.
@@ -58,7 +63,8 @@ amazon-image-design-skill/
 |   `-- openai.yaml
 |-- references/
 |   |-- amazon-image-requirements.md
-|   `-- product-fidelity-banana-workflow.md
+|   |-- product-fidelity-banana-workflow.md
+|   `-- product-video-workflow.md
 `-- scripts/
     `-- check_palette.py
 ```
@@ -89,6 +95,10 @@ Create a 2000x2000 Amazon main image. Keep the product exactly the same as the s
 
 ```text
 Generate a scene-based infographic image with one primary selling point and minimal copy.
+```
+
+```text
+Make one 30-second Amazon product video from these reference photos. Show the product setup, first-use action, and final result. Preserve the product exactly and submit the complete timeline in one video request.
 ```
 
 ## Workflow

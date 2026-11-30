@@ -1,3 +1,3 @@
-display_name: Amazon Image Design
-short_description: Amazon listing image design workflow
-default_prompt: Design Amazon listing images from product materials, references, or requirements while preserving product fidelity and meeting marketplace constraints.
+display_name: Amazon Image & Product Video Design
+short_description: Amazon product images and product videos
+default_prompt: Plan, generate, edit, or review Amazon product images and short product videos from supplied materials while preserving product fidelity and marketplace constraints.

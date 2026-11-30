@@ -1,8 +1,8 @@
-# Amazon Image Design Skill
+# Amazon Image & Product Video Design Skill
 
 [English](README.md) | 日本語
 
-Amazon Image Design Skill は、Amazon 商品画像とEC向け商品ビジュアルの企画、分析、生成、修正、レビューを支援する Codex スキルです。
+Amazon Image & Product Video Design Skill は、Amazon 商品画像、短い商品動画、EC向け商品ビジュアルの企画、分析、生成、修正、レビューを支援する Codex スキルです。
 
 商品素材を Amazon のリスティング画像に落とし込む際に、マーケットプレイス要件、競合分析に基づくクリエイティブ設計、そして厳格な商品外観の保持を重視します。
 
@@ -14,6 +14,7 @@ Amazon Image Design Skill は、Amazon 商品画像とEC向け商品ビジュア
 - 必要に応じて、シーン性と没入感のあるECデザインを優先します。
 - Amazon のメイン画像およびサブ画像に関する基本的なコンプライアンス要件を考慮します。
 - 商品の形状、色、ラベル、文字、比率、素材感、機能的ディテールが、ユーザー提供の元画像と一致するよう厳格に扱います。
+- 実物の参考画像を順序づけ、時間指定プロンプトを作成し、モデルが対応する場合は FlowNode へ1回のリクエストで短い Amazon 商品動画を生成します。
 
 ## デフォルト出力基準
 
@@ -40,6 +41,10 @@ Amazon Image Design Skill は、Amazon 商品画像とEC向け商品ビジュア
 
 生成または編集された画像で商品の実際の外観が変わった場合、その出力は使用不可とみなし、修正が必要です。
 
+## Amazon 商品動画
+
+短い商品紹介動画では、実際の商品を示す参考画像を整理し、形状と付属品を固定したうえで、時間ごとの動きを含むプロンプトを作成します。モデルの時間上限内であれば、動画全体を FlowNode API の1回のリクエストで生成し、非同期タスクを確認してファイルを保存します。リクエスト形式、プロンプト構成、再試行、納品確認は [`references/product-video-workflow.md`](references/product-video-workflow.md) を参照してください。
+
 ## プロバイダー選択とリファレンス固定リビルド
 
 - 最終画像に文字、タイポグラフィ、ラベル、パッケージ表記が入る場合は `gpt-image-2` を使用します。文字の正確さはリファレンス再現性より優先します。
@@ -58,7 +63,8 @@ amazon-image-design-skill/
 |   `-- openai.yaml
 |-- references/
 |   |-- amazon-image-requirements.md
-|   `-- product-fidelity-banana-workflow.md
+|   |-- product-fidelity-banana-workflow.md
+|   `-- product-video-workflow.md
 `-- scripts/
     `-- check_palette.py
 ```
@@ -99,6 +105,8 @@ Generate a scene-based infographic image with one primary selling point and mini
 4. 構図、コピー、配色、タイポグラフィ、商品配置、コンプライアンス上の注意点を含む独自の画像方針を提案します。
 5. ユーザーが求めた場合、画像を生成または編集します。
 6. サイズ、商品外観の一致、文字の可読性、視覚階層、訴求の安全性、Amazon 画像要件を品質チェックします。
+
+商品動画は、モデルの現行仕様を確認してから参考画像、時間指定プロンプト、単一リクエスト生成、非同期ダウンロード、技術確認の順に進めます。
 
 ## Amazon 画像要件の参考
 
